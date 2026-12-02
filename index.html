@@ -58,7 +58,7 @@
   <section id="flexPanel" class="panel hidden"><div class="panel-head"><div><div class="eyebrow">FLEXIBLE TIME</div><h2>유동 시간 10분</h2><p>어느 활동에도 고정하지 않은 여유 시간입니다. 상황에 맞춰 자유롭게 사용하세요.</p></div><span class="pill">37–47분</span></div><label class="field" style="margin-top:17px">어디에 시간을 더 썼나요?<textarea id="flexNote" placeholder="예: 말하기 드릴링을 5분 더 하고 단어 복습에 5분 사용"></textarea></label></section>
   <section id="homeworkPanel" class="panel hidden"><div class="eyebrow">HOMEWORK</div><h2 style="font-size:17px;margin:6px 0">새 단어 10개 복습하기</h2><p class="soft-message" style="margin:0">영어 단어와 뜻 쓰기 · 각 단어 두 번씩 쓰기 · 철자와 발음 복습하기</p></section>
   <section class="panel"><div class="eyebrow">TODAY'S REFLECTION</div><h2 style="font-size:18px;margin:8px 0 12px">수업과 연습의 작은 기록</h2><label class="field">잘된 점 · 어려웠던 점 · 다음 연습 목표<textarea id="reflection" placeholder="오늘의 발견, 학생들의 어려움, 다음에 이어갈 부분을 기록하세요."></textarea></label></section>
-  <div class="actions"><button class="btn" id="exportTxt">오늘 기록 TXT 저장</button><button class="btn" id="printBtn">인쇄 / PDF</button><button class="btn danger" id="resetSession">이 날짜 기록 초기화</button></div>
+  <div class="actions"><button class="btn" id="exportTxt">TXT 내보내기</button><button class="btn" id="printBtn">인쇄 / PDF</button><button class="btn danger" id="resetSession">이 날짜 기록 초기화</button></div>
   <p class="noteplain" id="saveStatus" aria-live="polite">체크와 메모는 이 브라우저에 자동 저장됩니다.</p>
 </section>
 <section id="screenHistory" class="hidden" aria-label="지난 연습 기록">
@@ -164,7 +164,7 @@ const assignedClassName=t=>!t.classId||t.classId==='all'?'모든 반 · 공통':
 const template=id=>templates().find(x=>x.id===id);
 const sessKey=(id,date,classId=selectedClassId)=>sessionKey(classId,id,date);
 const session=()=>db.sessions[sessKey(currentId,selectedDate)]||{checks:{},notes:{},label:'',material:'',reflection:'',flex:''};
-function save(){try{localStorage.setItem(STORAGE,JSON.stringify(db));$('saveStatus').textContent='자동 저장되었습니다.';return true}catch(e){$('saveStatus').textContent='저장 공간을 사용할 수 없습니다. 전체 백업을 이용해 주세요.';return false}}
+function save(){try{localStorage.setItem(STORAGE,JSON.stringify(db));$('saveStatus').textContent='체크와 메모가 자동 저장됩니다.';return true}catch(e){$('saveStatus').textContent='저장 공간을 사용할 수 없습니다. 전체 백업을 이용해 주세요.';return false}}
 function saveSession(patch){const key=sessKey(currentId,selectedDate);db.sessions[key]={...session(),...patch,updated:Date.now()};save()}
 function renderClassOptions(){
  const select=$('globalClass');clear(select);
