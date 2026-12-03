@@ -1,4 +1,4 @@
-# Teaching-Studio
+# My-Teaching-Studio
 A website for recording and managing lesson plans and checklists for each my class.
 All the basic features of this website are contained in a single index.html file. 
 No additional CSS or JavaScript files are required.
