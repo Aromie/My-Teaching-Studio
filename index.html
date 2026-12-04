@@ -28,6 +28,18 @@
 
 .tasktools{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.taskeditor{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}.taskeditor summary{cursor:pointer;color:#715f83;font-size:12px}.taskeditor .fields{margin-top:10px}.taskeditor textarea{min-height:65px}.plan-controls{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0}.plan-help{font-size:12px;color:var(--muted)}
 @media print{.taskeditor,.tasktools,.plan-controls,.plan-help{display:none!important}}
+/* Time summary next to completion percentage */
+.progress-side{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:14px}
+.time-summary{display:grid;grid-template-columns:repeat(2,minmax(135px,1fr));gap:9px;max-width:360px}
+.time-stat{padding:10px 12px;background:#fbf8fd;border:1px solid #eee5f0;border-radius:13px;min-width:0}
+.time-stat small{display:block;font-size:10px;color:#84758e;font-weight:650;line-height:1.35}
+.time-stat strong{display:block;margin-top:4px;color:#66537d;font-size:16px;line-height:1.35;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.time-balance{grid-column:1/-1;color:#73677c;font-size:11px;line-height:1.5;margin:0}
+.time-balance.warn{color:#ad5c62}
+@media(max-width:760px){.worktop{flex-wrap:wrap}.progress-side{justify-content:flex-start;width:100%}.time-summary{flex:1;max-width:none}}
+@media(max-width:460px){.time-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.time-stat{padding:9px}.time-stat strong{font-size:14px}}
+@media print{.time-summary{max-width:380px}.time-stat{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
 </style>
 </head>
 <body>
@@ -54,8 +66,14 @@
 </section>
 <section id="screenPractice" class="hidden" aria-label="체크리스트 연습">
   <div class="sessionbar"><button class="btn ghost" id="backHome">← 모든 체크리스트</button><div><label class="field">체크리스트 변경<select id="templateSelect"></select></label></div></div>
-  <section class="panel"><div class="worktop"><div><div class="eyebrow" id="activeCategory">TEACHING</div><h2 id="activeTitle">50분 수업</h2><p id="activeSubtitle"></p><p style="margin-top:9px" class="soft-message" id="doneText">0 / 8 완료</p></div><div class="ring" id="ring"><div class="ringinner"><strong id="percentage">0%</strong><small>completed</small></div></div></div>
-    <div class="fields"><label class="field">수업명 / 추가 정보 (선택)<input id="sessionLabel" type="text" placeholder="예: Leaders 1-2 · Unit 2"></label><label class="field">학습한 문장·단어·구간 (선택)<input id="sessionMaterial" type="text" placeholder="예: Unit 2 / 160–163"></label></div>
+  <section class="panel"><div class="worktop"><div><div class="eyebrow" id="activeCategory">TEACHING</div><h2 id="activeTitle">50분 수업</h2><p id="activeSubtitle"></p><p style="margin-top:9px" class="soft-message" id="doneText">0 / 8 완료</p></div><div class="progress-side"><div class="ring" id="ring"><div class="ringinner"><strong id="percentage">0%</strong><small>completed</small></div></div>
+    <div class="time-summary" aria-label="일정 시간 요약">
+      <div class="time-stat" style="grid-column:1/-1"><small>전체 일정 필요시간</small><strong id="totalTasksTime">시간 미입력</strong></div>
+      <div class="time-stat"><small>미완료 일정 예상</small><strong id="remainingTasksTime">시간 미입력</strong></div>
+      <div class="time-stat"><small id="deadlineCaption">마감까지</small><strong id="deadlineTimeLeft">마감 미설정</strong></div>
+      <p class="time-balance" id="timeBalance">일정별 소요 시간을 입력하면 자동 계산됩니다.</p>
+    </div></div></div>
+    <div class="fields"><label class="field">오늘의 제목 / 수업명 (끝에 마감 시각 입력)<input id="sessionLabel" type="text" placeholder="예: 오늘의 일정 12:00"></label><label class="field">학습한 문장·단어·구간 (선택)<input id="sessionMaterial" type="text" placeholder="예: Unit 2 / 160–163"></label></div>
   </section>
   <div class="plan-controls"><button class="btn primary" id="addTask">＋ 일정 추가</button><button class="btn" id="savePlanTemplate">현재 구성을 새 기본 양식으로 저장</button></div><p class="plan-help">선택한 반·날짜의 일정을 추가하고 수정할 수 있어요. 수정 내용도 자동 저장되며 다른 날의 기록에는 영향을 주지 않습니다.</p>
   <div id="taskArea" class="timeline"></div><div class="plan-controls"><button class="btn" id="addTaskBottom">＋ 일정 추가</button></div>
@@ -75,14 +93,14 @@
     <div id="classList" class="class-list"></div>
     <p class="help">처음 등록된 반: A5반 · B2반 · prep반 · M1반 · M2반. 반을 보관해도 예전 수업 기록은 삭제되지 않습니다. 기존 기록은 '공통 · 개인 연습'에서 확인할 수 있습니다.</p>
    </div>
-   <div class="panel"><div class="panel-head"><div><h2>새 체크리스트 만들기</h2><p>한 줄에 한 항목씩 입력하세요. `항목 제목 | 짧은 설명` 형식도 사용할 수 있습니다.</p></div></div>
+   <div class="panel"><div class="panel-head"><div><h2>새 체크리스트 만들기</h2><p>한 줄에 한 항목씩 입력하세요. 끝의 숫자는 분으로 계산합니다. 예: 낭독 연습 15 | 본문 읽기</p></div></div>
     <div class="make-grid" style="margin-top:18px">
-      <label class="field">체크리스트 이름<input type="text" id="newTitle" placeholder="예: Intonation Practice" maxlength="80"></label>
+      <label class="field">체크리스트 이름<input type="text" id="newTitle" placeholder="예: 오늘의 준비 12:00" maxlength="80"></label>
       <label class="field">영역<select id="newCategory"><option>Teaching</option><option>Pronunciation</option><option>Speaking</option><option>Classroom</option><option>Other</option></select></label>
       <label class="field full">사용할 반<select id="newChecklistClass" aria-label="체크리스트를 사용할 반"></select></label>
        <label class="field full">간단한 설명<input type="text" id="newDescription" placeholder="이 연습에서 무엇을 점검하나요?" maxlength="180"></label>
-      <label class="field full">체크 항목 (한 줄에 하나씩 · 나중에 추가해도 됩니다)<textarea id="newItems" rows="6" placeholder="의미 단위로 읽기 | 뜻에 맞게 끊어 읽는다.&#10;정확하게 연결하기 | 단어를 빠뜨리지 않고 읽는다."></textarea></label>
-    </div><div class="actions"><button class="btn primary" id="createChecklist">체크리스트 추가</button></div>
+      <label class="field full">체크 항목 (한 줄에 하나씩 · 나중에 추가해도 됩니다)<textarea id="newItems" rows="6" placeholder="낭독 연습 15 | 본문 읽기&#10;수업 준비 30&#10;물품 정리 10"></textarea></label>
+    </div><p class="help" id="draftTimeSummary" aria-live="polite">전체 필요시간: 0분</p><div class="actions"><button class="btn primary" id="createChecklist">체크리스트 추가</button></div>
   </div>
   <div class="panel"><div class="panel-head"><div><h2>기존 HTML 체크리스트 가져오기</h2><p>예전에 만든 HTML 파일에서 활동 제목과 설명을 추출하여 새 체크리스트로 등록합니다.</p></div></div><div class="settings-controls"><button class="btn" id="importHtmlBtn">HTML 파일 선택</button><input type="file" id="htmlInput" accept=".html,.htm,text/html" class="hidden"></div><p class="help">원본의 색상·이미지·스크립트는 가져오지 않고, 체크 항목과 텍스트만 가져옵니다. 원본 형식에 따라 일부 내용은 옮겨지지 않을 수 있습니다.</p></div>
   <div class="panel"><div class="panel-head"><div><h2>기록과 설정 백업</h2><p>컴퓨터나 휴대전화 변경 전에 전체 기록을 백업해 두세요.</p></div></div><div class="settings-controls"><button class="btn" id="backupBtn">전체 백업 JSON 저장</button><button class="btn" id="restoreBtn">백업 불러오기</button><input type="file" id="restoreInput" class="hidden" accept=".json,application/json"></div><p class="help">복원 시 현재 브라우저 기록은 백업 내용으로 대체됩니다. 이전 버전의 JSON 백업도 불러올 수 있습니다. 공용 기기에는 개인정보를 기록하지 마세요.</p></div>
@@ -174,7 +192,7 @@ function editTask(id,patch){const t=template(currentId);return saveSession({task
 function addTask(){const tasks=planTasks(template(currentId),session());if(tasks.length>=100){showToast('체크 항목은 최대 100개입니다.');return}const id='task-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9);saveSession({tasks:[...tasks,{id,title:'새 일정',detail:'',range:'',time:'',phase:'new'}]});renderPractice();const editor=document.getElementById('edit-'+id);editor.open=true;editor.querySelector('input').focus();editor.querySelector('input').select();editor.scrollIntoView({block:'center',behavior:'smooth'})}
 function moveTask(id,offset){const tasks=planTasks(template(currentId),session()).slice(),i=tasks.findIndex(t=>t.id===id),j=i+offset;if(i<0||j<0||j>=tasks.length)return;[tasks[i],tasks[j]]=[tasks[j],tasks[i]];saveSession({tasks});renderPractice()}
 function removeTask(id){const r=session(),tasks=planTasks(template(currentId),r),task=tasks.find(t=>t.id===id);if(!task||!confirm('"'+task.title+'" 일정을 삭제할까요? 이 항목의 체크와 메모도 삭제됩니다.'))return;const checks={...r.checks},notes={...r.notes};delete checks[id];delete notes[id];saveSession({tasks:tasks.filter(t=>t.id!==id),checks,notes});renderPractice()}
-function taskEditor(task,heading,description,time){const editor=el('details',{class:'taskeditor',id:'edit-'+task.id},[el('summary',{text:'일정 수정'})]);const fields=el('div',{class:'fields'});for(const [key,label,max,multi] of [['title','일정 제목',180,false],['range','시간대 (예: 15:00–15:10)',60,false],['time','소요 시간 (예: 10분)',40,false],['detail','활동 설명',1000,true]]){const input=el(multi?'textarea':'input',multi?{rows:'2',maxlength:String(max)}:{type:'text',maxlength:String(max)});input.value=task[key]||'';input.addEventListener('input',()=>{editTask(task.id,{[key]:input.value});const fresh=planTasks(template(currentId),session()).find(t=>t.id===task.id);heading.textContent=fresh.title;description.textContent=fresh.detail||'';time.textContent=fresh.range||'';if(fresh.time)time.append(el('div',{text:fresh.time}))});fields.append(el('label',{class:'field'},[document.createTextNode(label),input]))}editor.append(fields);return editor}
+function taskEditor(task,heading,description,time){const editor=el('details',{class:'taskeditor',id:'edit-'+task.id},[el('summary',{text:'일정 수정'})]);const fields=el('div',{class:'fields'});for(const [key,label,max,multi] of [['title','일정 제목 (예: 낭독 연습 15)',180,false],['range','시간대 (예: 15:00–15:10)',60,false],['time','소요 시간 (분 · 제목 끝 숫자보다 우선)',40,false],['detail','활동 설명',1000,true]]){const input=el(multi?'textarea':'input',multi?{rows:'2',maxlength:String(max)}:{type:'text',maxlength:String(max)});input.value=task[key]||'';input.addEventListener('input',()=>{editTask(task.id,{[key]:input.value});const fresh=planTasks(template(currentId),session()).find(t=>t.id===task.id);heading.textContent=fresh.title;description.textContent=fresh.detail||'';time.textContent=fresh.range||'';if(fresh.time)time.append(el('div',{text:fresh.time}));updateProgress()});fields.append(el('label',{class:'field'},[document.createTextNode(label),input]))}editor.append(fields);return editor}
 
 function renderClassOptions(){
  const select=$('globalClass');clear(select);
@@ -234,7 +252,55 @@ function renderHome(){renderClassTabs();const grid=$('templateGrid');clear(grid)
 function renderPractice(){let t=template(currentId);if(!t){navigate('home');return;}let r=session();$('activeCategory').textContent=t.category.toUpperCase()+' · '+(t.minutes?t.minutes+' MINUTES':'CHECKLIST');$('activeTitle').textContent=t.title;$('activeSubtitle').textContent=(t.description||'')+' · '+className(selectedClassId);const select=$('templateSelect');clear(select);for(const x of templates()){let opt=el('option',{value:x.id,text:x.title});if(x.id===t.id)opt.selected=true;select.append(opt)}$('sessionLabel').value=safeText(r.label);$('sessionMaterial').value=safeText(r.material);$('reflection').value=safeText(r.reflection);$('flexNote').value=safeText(r.flex);$('flexPanel').classList.toggle('hidden',!t.flex);$('homeworkPanel').classList.toggle('hidden',!t.homework);
  const area=$('taskArea');clear(area);for(const task of planTasks(t,r)){
  let article=el('article',{class:'task '+(task.phase==='review'?'review':task.phase==='close'?'close':'')});if(r.checks?.[task.id])article.classList.add('done');let time=el('div',{class:'tasktime'});time.textContent=task.range||'';if(task.time)time.append(el('div',{text:task.time}));let card=el('div',{class:'taskcard'});let main=el('div',{class:'taskmain'});let left=el('div',{},[el('div',{class:'taskcat',text:task.phase==='review'?'REVIEW':task.phase==='close'?'CLOSING':'PRACTICE'}),el('h3',{text:task.title}),el('p',{text:task.detail||''})]);let check=el('input',{type:'checkbox','aria-label':task.title+' 완료'});check.checked=!!r.checks?.[task.id];check.addEventListener('change',()=>{let data=session();const checks={...data.checks,[task.id]:check.checked};saveSession({checks});article.classList.toggle('done',check.checked);updateProgress();});main.append(left,el('label',{class:'check'},[check,document.createTextNode('완료')]));let note=el('textarea',{class:'tasknote',rows:'1',placeholder:'연습한 문장·내용 또는 관찰 메모 (선택)','aria-label':task.title+' 메모'});note.value=safeText(r.notes?.[task.id]);note.addEventListener('input',()=>{let data=session();saveSession({notes:{...data.notes,[task.id]:note.value}})});card.append(main,note,taskEditor(task,left.querySelector('h3'),left.querySelector('p'),time));const tools=el('div',{class:'tasktools'});const list=planTasks(t,r),index=list.findIndex(x=>x.id===task.id);for(const [label,offset] of [['↑ 위로',-1],['↓ 아래로',1]]){const btn=el('button',{class:'btn small',text:label,onclick:()=>moveTask(task.id,offset)});btn.disabled=index+offset<0||index+offset>=list.length;tools.append(btn)}tools.append(el('button',{class:'btn small danger',text:'삭제',onclick:()=>removeTask(task.id)}));card.append(tools);article.append(time,card);area.append(article)}if(!planTasks(t,r).length)area.append(el('div',{class:'empty',text:'일정 추가를 눌러 첫 활동부터 작성하세요.'}));updateProgress();$('saveStatus').textContent='일정·체크·메모는 이 브라우저에 자동 저장됩니다.'}
-function updateProgress(){let t=template(currentId),p=progress(t,session());$('percentage').textContent=p.pct+'%';$('doneText').textContent=`${p.done} / ${p.total} 완료 · ${className(selectedClassId)} · ${selectedDate}`;$('ring').style.background=`conic-gradient(#917ca8 ${p.pct}%,#eee8f0 ${p.pct}%)`;}
+function taskDurationMinutes(value){
+ const match=String(value??'').trim().match(/^(\d{1,4})(?:\s*(?:분|m|min|mins|minute|minutes))?$/i);
+ if(!match)return null;
+ const n=Number(match[1]);return Number.isSafeInteger(n)&&n<=1440?n:null;
+}
+function clockDeadline(title){
+ const match=String(title??'').trim().match(/(?:^|\s)([01]?\d|2[0-3]):([0-5]\d)$/);
+ return match?{label:match[1].padStart(2,'0')+':'+match[2]}:null;
+}
+/* Explicit duration takes priority, otherwise accept 'pronunciation 15' in the title. */
+function taskPlannedMinutes(task){
+ const field=String(task.time??'').trim();
+ if(field)return taskDurationMinutes(field);
+ const match=String(task.title??'').trim().match(/(?:^|\s)(\d{1,4})(?:\s*(?:분|m|min|mins|minute|minutes))?$/i);
+ return match?taskDurationMinutes(match[1]):null;
+}
+function readableMinutes(value){const n=Math.max(0,Math.ceil(value));return n>=60?Math.floor(n/60)+'시간'+(n%60?' '+n%60+'분':''):n+'분'}
+function durationSummary(tasks){
+ if(!tasks.length)return '0분';
+ const values=tasks.map(taskPlannedMinutes),missing=values.filter(n=>n===null).length;
+ if(missing===tasks.length)return '시간 미입력 ('+missing+'개)';
+ return readableMinutes(values.reduce((sum,n)=>sum+(n??0),0))+(missing?' + 미입력 '+missing+'개':'');
+}
+function draftTasks(){return $('newItems').value.split(/\r?\n/).map(line=>({title:line.split('|')[0].trim()})).filter(t=>t.title)}
+function updateDraftTime(){$('draftTimeSummary').textContent='전체 필요시간: '+durationSummary(draftTasks())}
+function updateTimeSummary(t,r){
+ const tasks=planTasks(t,r);
+ $('totalTasksTime').textContent=durationSummary(tasks);
+ const pending=tasks.filter(task=>!r.checks?.[task.id]);
+ const durationEntries=pending.map(task=>taskPlannedMinutes(task));
+ const missing=durationEntries.filter(n=>n===null).length;
+ const work=durationEntries.reduce((sum,n)=>sum+(n??0),0);
+ $('remainingTasksTime').textContent=!pending.length?'0분 · 모두 완료':missing===pending.length?'시간 미입력':readableMinutes(work)+(missing?' + 미입력 '+missing+'개':'');
+ const deadline=clockDeadline(r.label)||clockDeadline(t.title);
+ $('deadlineCaption').textContent=deadline?'마감까지 · '+deadline.label:'마감까지';
+ const balance=$('timeBalance');balance.classList.remove('warn');
+ if(!deadline){$('deadlineTimeLeft').textContent='마감 미설정';balance.textContent='체크리스트나 오늘의 제목 끝에 12:00처럼 적으면 마감까지 남은 시간이 표시됩니다.';return;}
+ const end=new Date(selectedDate+'T'+deadline.label+':00');
+ if(Number.isNaN(end.getTime())){$('deadlineTimeLeft').textContent='시간 확인 필요';balance.textContent='날짜나 마감 시각을 확인해 주세요.';return;}
+ const left=(end.getTime()-Date.now())/60000;
+ if(left<=0){$('deadlineTimeLeft').textContent='마감 지남';balance.textContent=pending.length?'마감 시각이 지났어요. 미완료 일정이 '+pending.length+'개 남았습니다.':'일정을 모두 완료했어요.';if(pending.length)balance.classList.add('warn');return;}
+ $('deadlineTimeLeft').textContent=readableMinutes(left);
+ if(!pending.length){balance.textContent='모든 일정을 완료했어요!';return;}
+ if(missing){balance.textContent='미완료 '+missing+'개 항목에 소요 시간을 입력하면 마감 가능 여부도 계산해요.';return;}
+ const margin=left-work;
+ balance.textContent=margin>=0?'예정대로라면 '+readableMinutes(margin)+' 여유가 있어요.':'현재 예상 소요 시간이 마감까지 남은 시간보다 '+readableMinutes(-margin)+' 길어요.';
+ if(margin<0)balance.classList.add('warn');
+}
+function updateProgress(){let t=template(currentId),p=progress(t,session());$('percentage').textContent=p.pct+'%';$('doneText').textContent=`${p.done} / ${p.total} 완료 · ${className(selectedClassId)} · ${selectedDate}`;$('ring').style.background=`conic-gradient(#917ca8 ${p.pct}%,#eee8f0 ${p.pct}%)`;updateTimeSummary(t,session());}
 function renderHistory(){
  let target=$('historyList');clear(target);renderHistoryFilter();const filter=$('historyClassFilter').value;
  let items=Object.entries(db.sessions).map(([key,s])=>{const parsed=parseSessionKey(key);if(!parsed||!s||typeof s!=='object')return null;const t=template(parsed.id);return t?{...parsed,t,s}:null}).filter(x=>x&&(filter==='all'||x.classId===filter)).sort((a,b)=>b.date.localeCompare(a.date)||(b.s.updated||0)-(a.s.updated||0));
@@ -258,14 +324,17 @@ function renderManage(){renderClasses();renderChecklistClassOptions();let list=$
 }
 function deleteCustom(id){let t=template(id);if(!t||PRESETS.some(x=>x.id===id))return;if(!confirm('"'+t.title+'"을(를) 삭제할까요? 이 체크리스트의 지난 기록도 함께 삭제됩니다.'))return;db.custom=db.custom.filter(x=>x.id!==id);for(const key of Object.keys(db.sessions))if(parseSessionKey(key)?.id===id)delete db.sessions[key];save();renderManage();showToast('체크리스트를 삭제했습니다.')}
 function createTemplate(title,category,description,tasks,classId='all'){let id='custom-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);const t={id,title,category,description,classId,icon:category==='Pronunciation'?'♫':'✎',tone:'rose',minutes:null,flex:false,homework:false,tasks:tasks.map((task,i)=>({id:'t'+i,range:String(i+1).padStart(2,'0'),phase:'new',title:task.title,detail:task.detail||''}))};db.custom.push(t);save();renderManage();showToast('새 체크리스트가 추가되었습니다.');return t}
-$('createChecklist').addEventListener('click',()=>{const title=$('newTitle').value.trim(),raw=$('newItems').value.trim();const tasks=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(x=>{const p=x.split('|');return{title:(p[0]||'').trim().slice(0,180),detail:p.slice(1).join('|').trim().slice(0,500)}}).filter(x=>x.title);if(!title){showToast('체크리스트 이름을 입력해 주세요.');return}if(tasks.length>100){showToast('체크 항목은 최대 100개까지 추가할 수 있습니다.');return}const t=createTemplate(title,$('newCategory').value,$('newDescription').value.trim(),tasks,$('newChecklistClass').value);$('newTitle').value='';$('newDescription').value='';$('newItems').value='';openTemplate(t.id)});
+$('createChecklist').addEventListener('click',()=>{const title=$('newTitle').value.trim(),raw=$('newItems').value.trim();const tasks=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(x=>{const p=x.split('|');return{title:(p[0]||'').trim().slice(0,180),detail:p.slice(1).join('|').trim().slice(0,500)}}).filter(x=>x.title);if(!title){showToast('체크리스트 이름을 입력해 주세요.');return}if(tasks.length>100){showToast('체크 항목은 최대 100개까지 추가할 수 있습니다.');return}const t=createTemplate(title,$('newCategory').value,$('newDescription').value.trim(),tasks,$('newChecklistClass').value);$('newTitle').value='';$('newDescription').value='';$('newItems').value='';updateDraftTime();openTemplate(t.id)});
 $('globalDate').value=selectedDate;$('globalDate').addEventListener('change',e=>{if(!validDate(e.target.value))return;selectedDate=e.target.value;if(screen==='home')renderHome();if(screen==='practice')renderPractice();});$('todayBtn').addEventListener('click',()=>{$('globalDate').value=selectedDate=dateISO();if(screen==='home')renderHome();if(screen==='practice')renderPractice();});
-$('sessionLabel').addEventListener('input',e=>saveSession({label:e.target.value}));$('sessionMaterial').addEventListener('input',e=>saveSession({material:e.target.value}));$('reflection').addEventListener('input',e=>saveSession({reflection:e.target.value}));$('flexNote').addEventListener('input',e=>saveSession({flex:e.target.value}));$('templateSelect').addEventListener('change',e=>openTemplate(e.target.value));
+$('sessionLabel').addEventListener('input',e=>{saveSession({label:e.target.value});updateProgress()});$('sessionMaterial').addEventListener('input',e=>saveSession({material:e.target.value}));$('reflection').addEventListener('input',e=>saveSession({reflection:e.target.value}));$('flexNote').addEventListener('input',e=>saveSession({flex:e.target.value}));$('templateSelect').addEventListener('change',e=>openTemplate(e.target.value));
 $('exportTxt').addEventListener('click',()=>{const t=template(currentId),s=session();let out=[t.title,`날짜: ${selectedDate}`,`반: ${className(selectedClassId)}`,`수업명 / 추가 정보: ${s.label||'-'}`,`학습 자료·구간: ${s.material||'-'}`,''];for(const task of planTasks(t,s)){out.push((s.checks?.[task.id]?'[완료] ':'[미완료] ')+(task.range||'')+' '+task.title);if(task.time)out.push('  소요 시간: '+task.time);if(task.detail)out.push('  활동: '+task.detail);if(s.notes?.[task.id])out.push('  메모: '+s.notes[task.id])}if(t.flex)out.push('','유동 시간 메모: '+(s.flex||'-'));out.push('','수업 후 기록:',s.reflection||'-');download(t.id+'_'+className(selectedClassId).replace(/[^\w가-힣-]/g,'_')+'_'+selectedDate+'.txt',out.join('\n'),'text/plain;charset=utf-8')});$('printBtn').addEventListener('click',()=>window.print());$('resetSession').addEventListener('click',()=>{if(!confirm(`${selectedDate} · ${className(selectedClassId)} · ${template(currentId).title} 체크와 메모를 초기화할까요? 추가·수정한 일정은 유지됩니다.`))return;const tasks=planTasks(template(currentId),session()).map(t=>({...t}));saveSession({tasks,checks:{},notes:{},label:'',material:'',reflection:'',flex:''});renderPractice();showToast('선택한 날짜 기록을 초기화했습니다.')});
 function download(name,text,mime){let blob=new Blob([text],{type:mime}),url=URL.createObjectURL(blob),a=el('a',{href:url,download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000)}
 $('backupBtn').addEventListener('click',()=>{download('My_Beautiful_Checklists_backup_'+dateISO()+'.json',JSON.stringify({app:'My Beautiful Checklists · Lesson Design Project',version:3,created:new Date().toISOString(),data:db},null,2),'application/json;charset=utf-8');showToast('전체 백업 파일을 저장했습니다.')});
 $('restoreBtn').addEventListener('click',()=>$('restoreInput').click());$('restoreInput').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{let parsed=JSON.parse(await file.text());let x=normalizedStore(parsed.data);if(!confirm('현재 기록을 백업 파일로 교체할까요? 기존 기록은 덮어써집니다.'))return;db=x;selectedClassId=classInfo(db.lastClassId)&&!classInfo(db.lastClassId).archived?db.lastClassId:'general';save();renderClassOptions();renderHistoryFilter();navigate('manage');showToast('백업을 복원했습니다.')}catch(err){showToast('백업 파일을 읽을 수 없습니다.')}finally{e.target.value=''}});
 $('importHtmlBtn').addEventListener('click',()=>$('htmlInput').click());$('htmlInput').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>3_000_000)throw Error('HTML 파일은 3MB 이내로 선택하세요.');const html=await file.text(),doc=new DOMParser().parseFromString(html,'text/html');let candidates=[...doc.querySelectorAll('article.task, .task')];let found=[];for(const item of candidates){if(item!==item.closest('article.task, .task'))continue;let heading=item.querySelector('.task-title,h3,h4,.task-name');let label=heading?.textContent?.trim()||item.querySelector('label')?.textContent?.trim()||'';let detail=item.querySelector('.task-detail,p')?.textContent?.trim()||'';if(label&&label.length<200)found.push({title:label,detail})}if(!found.length){const labels=[...doc.querySelectorAll('input[type=checkbox]')].map(c=>{let label=c.closest('label')?.textContent?.trim()||doc.querySelector(`label[for="${CSS.escape(c.id)}"]`)?.textContent?.trim()||c.getAttribute('aria-label')||'';return{title:label,detail:''}});found=labels.filter(x=>x.title&&x.title.length<200)}found=found.slice(0,100);if(!found.length)throw Error('체크 항목을 찾지 못했습니다.');let title=(doc.title||file.name.replace(/\.html?$/i,'')).trim().slice(0,80);if(!confirm(`"${title}"에서 ${found.length}개 항목을 찾았습니다. 새 체크리스트로 추가할까요?`))return;let t=createTemplate(title,'Other','기존 HTML 파일에서 가져온 체크리스트',found,selectedClassId==='general'?'all':selectedClassId);openTemplate(t.id)}catch(err){showToast('가져오기 실패: '+err.message)}finally{e.target.value=''}});
+setInterval(()=>{if(screen==='practice')updateProgress()},1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&screen==='practice')updateProgress()});
+$('newItems').addEventListener('input',updateDraftTime);
 $('addTask').addEventListener('click',addTask);$('addTaskBottom').addEventListener('click',addTask);
 $('savePlanTemplate').addEventListener('click',()=>{const t=template(currentId),tasks=planTasks(t,session());const title=prompt('새 기본 양식의 이름을 입력하세요. 체크와 메모는 복사하지 않습니다.',t.title+' · 수정 양식');if(!title||!title.trim())return;const copy=createTemplate(title.trim().slice(0,80),t.category,t.description,tasks,selectedClassId==='general'?'all':selectedClassId);copy.tasks=tasks.map(task=>({...task}));copy.minutes=t.minutes;copy.flex=t.flex;copy.homework=t.homework;save();showToast('새 기본 양식을 저장했습니다. 현재 수업 기록은 그대로입니다.')});
 $('globalClass').addEventListener('change',e=>changeClass(e.target.value));$('historyClassFilter').addEventListener('change',()=>renderHistory());$('addClass').addEventListener('click',createClass);$('newClassName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();createClass()}});renderClassOptions();renderHistoryFilter();document.querySelectorAll('[data-nav]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.nav)));$('brandHome').addEventListener('click',()=>navigate('home'));$('brandHome').addEventListener('keydown',e=>{if(e.key==='Enter')navigate('home')});$('backHome').addEventListener('click',()=>navigate('home'));navigate('home');
